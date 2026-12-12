@@ -31,23 +31,41 @@ status information shown.
    `cargo`, Rust's package manager, which you'll invoke below to build
    and/or install `gitstat`.
 
-2. Once `gitstat` is published to [crates.io], you will be able to
-   install or update it to its latest release with:
+2. `gitstat` is deliberately not published to [crates.io], as it
+   cannot be installed by a one-shot `cargo install` invocation. Once
+   you have cloned the repository, you can install it via:
 
-    ```sh
-    cargo install --force gitstat
-    ```
+   ```sh
+   cargo xtask install
+   ```
 
-    In the meantime, use `cargo build --release` in the top-level
-    directory of the source code, and copy the executable placed in
-    `target/release/gitstat` into your `$PATH`.
+   This will place the `gitstat` binary in `~/.local/bin/gitstat` and
+   the `zsh` snippet in `~/.local/share/gitstat/zshrc.sh` (see below
+   for integrating it into your zsh prompt).
+
+   You can also create a distribution "bundle" for installation on
+   another machine, like this.
+
+   ```sh
+   cargo xtask bundle --prefix=/usr/local --target x86_64-unknown-linux-musl
+   ```
+
+   This will place a `gitstat-VERSION.tar.gz` file in your current
+   directory. See `cargo xtask help bundle` for more information. The
+   `--prefix` and `--target` flags are optional, and can be left out.
+
+   Note that by using Rust's MUSL target (as in the above example),
+   the created bundle will contain a completely standalone binary,
+   which depends only on the Linux kernel's system call ABI. This is
+   an attractive option for deploying to other Linux machines that run
+   a different (including older or newer) distribution.
 
 3. As with [zsh-git-prompt], source the file `zshrc.sh` from your
     `~/.zshrc` config file, and configure your prompt. So, somewhere
     in `~/.zshrc`, you should have:
 
     ```sh
-    source path/to/zshrc.sh
+    source ~/.local/share/gitstat/zshrc.sh
     # an example prompt
     PROMPT='%B%m%~%b$(git_super_status) %# '
     ```
@@ -59,23 +77,6 @@ status information shown.
 
 [rustup]: https://rustup.rs/
 [crates.io]: https://crates.io/
-
-### Static build
-
-For deployment to a Linux target, an attractive option is to create a
-statically linked binary using Rust's MUSL target. This will result in
-a completely standalone binary, which depends only on the Linux
-kernel's system call ABI.
-
-```sh
-# If you haven't installed the MUSL target already, let's do that now:
-rustup target add x86_64-unknown-linux-musl
-# Build against the MUSL libc target
-cargo build --target x86_64-unknown-linux-musl --release
-# Let's check it's really a static binary
-file target/x86_64-unknown-linux-musl/release/tdns \
-  | grep -q 'statically linked' || echo "nope"
-```
 
 ## License
 
