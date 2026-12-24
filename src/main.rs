@@ -53,7 +53,7 @@ impl Status {
     }
 
     fn display_stat(&self) -> DisplayStat<'_> {
-        return DisplayStat { status: self };
+        DisplayStat { status: self }
     }
 }
 
