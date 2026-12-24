@@ -9,7 +9,7 @@ license = "MIT"
 edition = "2018"
 
 [dependencies]
-git2 = { version = "0.21.0", default-features = false }
+git2 = { version = "0.22.0", default-features = false }
 anyhow = "1.0.26"
 
 [workspace]

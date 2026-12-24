@@ -1,7 +1,5 @@
 use std::fmt;
 
-use anyhow::anyhow;
-
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Status {
     staged: u32,
@@ -101,15 +99,7 @@ impl Remote {
         let upstream_commit = upstream.get().peel_to_commit()?;
         let (ahead, behind) = repo.graph_ahead_behind(local_commit.id(), upstream_commit.id())?;
         Ok(Some(Remote {
-            branch: upstream
-                .name()?
-                .ok_or_else(|| {
-                    anyhow!(
-                        "non-UTF8 upstream branch name for local branch  {}",
-                        local_branch
-                    )
-                })?
-                .into(),
+            branch: upstream.name()?.into(),
             distance: Some(Distance { ahead, behind }),
         }))
     }
